@@ -1,6 +1,7 @@
 package com.coleywilladsen.fishfinderauto.network
 
 import com.coleywilladsen.fishfinderauto.services.MarineConditionsService
+import com.coleywilladsen.fishfinderauto.services.OpenMeteoForecastService
 import com.coleywilladsen.fishfinderauto.services.OpenMeteoGeocodingService
 import com.google.gson.Gson
 import com.google.gson.GsonBuilder
@@ -40,4 +41,14 @@ object NetworkModule {
         .addConverterFactory(GsonConverterFactory.create(gson))
         .build()
         .create(OpenMeteoGeocodingService::class.java)
+
+    @Provides
+    @Singleton
+    fun provideOpenMeteoForecastService(
+        gson: Gson,
+    ): OpenMeteoForecastService = Retrofit.Builder()
+        .baseUrl("https://api.open-meteo.com/")
+        .addConverterFactory(GsonConverterFactory.create(gson))
+        .build()
+        .create(OpenMeteoForecastService::class.java)
 }
