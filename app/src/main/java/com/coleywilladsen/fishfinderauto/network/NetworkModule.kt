@@ -1,6 +1,9 @@
 package com.coleywilladsen.fishfinderauto.network
 
 import com.coleywilladsen.fishfinderauto.services.MarineConditionsService
+import com.coleywilladsen.fishfinderauto.services.NoaaCoopsDataService
+import com.coleywilladsen.fishfinderauto.services.NoaaCoopsMetadataService
+import com.coleywilladsen.fishfinderauto.services.NwsMarineForecastService
 import com.coleywilladsen.fishfinderauto.services.OpenMeteoForecastService
 import com.coleywilladsen.fishfinderauto.services.OpenMeteoGeocodingService
 import com.google.gson.Gson
@@ -51,4 +54,29 @@ object NetworkModule {
         .addConverterFactory(GsonConverterFactory.create(gson))
         .build()
         .create(OpenMeteoForecastService::class.java)
+
+    @Provides
+    @Singleton
+    fun provideNoaaCoopsMetadataService(gson: Gson): NoaaCoopsMetadataService = Retrofit.Builder()
+        .baseUrl("https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/")
+        .addConverterFactory(GsonConverterFactory.create(gson))
+        .build()
+        .create(NoaaCoopsMetadataService::class.java)
+
+    @Provides
+    @Singleton
+    fun provideNoaaCoopsDataService(gson: Gson): NoaaCoopsDataService = Retrofit.Builder()
+        .baseUrl("https://api.tidesandcurrents.noaa.gov/api/prod/")
+        .addConverterFactory(GsonConverterFactory.create(gson))
+        .build()
+        .create(NoaaCoopsDataService::class.java)
+
+    @Provides
+    @Singleton
+    fun provideNwsMarineForecastService(gson: Gson): NwsMarineForecastService =
+        Retrofit.Builder()
+            .baseUrl("https://api.weather.gov/")
+            .addConverterFactory(GsonConverterFactory.create(gson))
+            .build()
+            .create(NwsMarineForecastService::class.java)
 }
