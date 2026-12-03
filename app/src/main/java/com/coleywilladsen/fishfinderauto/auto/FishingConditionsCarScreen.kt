@@ -46,6 +46,15 @@ class FishingConditionsCarScreen(
 
         val query = uri?.getQueryParameter("q")?.takeIf(String::isNotBlank)
         if (query != null) {
+            when (val fishingIntent = FishingIntentParser.parse(query)) {
+                is FishSpeciesQuery ->
+                    return "Fish species query for ${fishingIntent.location}."
+
+                is FishingTimeQuery ->
+                    return "Best fishing time query for ${fishingIntent.location}."
+
+                null -> Unit
+            }
             return "Voice request: $query. Check local fishing and road conditions before setting off."
         }
 

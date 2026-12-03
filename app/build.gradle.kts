@@ -62,4 +62,6 @@ dependencies {
 
     implementation("com.google.dagger:hilt-android:2.57.1")
     kapt("com.google.dagger:hilt-compiler:2.57.1")
+
+    testImplementation("junit:junit:4.13.2")
 }
