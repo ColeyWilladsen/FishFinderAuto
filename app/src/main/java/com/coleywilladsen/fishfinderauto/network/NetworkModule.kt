@@ -1,6 +1,7 @@
 package com.coleywilladsen.fishfinderauto.network
 
 import com.coleywilladsen.fishfinderauto.services.MarineConditionsService
+import com.coleywilladsen.fishfinderauto.services.OpenMeteoGeocodingService
 import com.google.gson.Gson
 import com.google.gson.GsonBuilder
 import dagger.Module
@@ -29,4 +30,14 @@ object NetworkModule {
     @Singleton
     fun provideMarineConditionsService(retrofit: Retrofit): MarineConditionsService =
         retrofit.create(MarineConditionsService::class.java)
+
+    @Provides
+    @Singleton
+    fun provideOpenMeteoGeocodingService(
+        gson: Gson,
+    ): OpenMeteoGeocodingService = Retrofit.Builder()
+        .baseUrl("https://geocoding-api.open-meteo.com/")
+        .addConverterFactory(GsonConverterFactory.create(gson))
+        .build()
+        .create(OpenMeteoGeocodingService::class.java)
 }
