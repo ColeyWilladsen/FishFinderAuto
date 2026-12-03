@@ -9,6 +9,13 @@ class FishFinderCarAppService : CarAppService() {
     override fun createHostValidator(): HostValidator = HostValidator.ALLOW_ALL_HOSTS_VALIDATOR
 
     override fun onCreateSession(): Session = object : Session() {
-        override fun onCreateScreen(intent: Intent) = FishingConditionsCarScreen(carContext)
+        private var conditionsScreen: FishingConditionsCarScreen? = null
+
+        override fun onCreateScreen(intent: Intent): FishingConditionsCarScreen =
+            FishingConditionsCarScreen(carContext, intent).also { conditionsScreen = it }
+
+        override fun onNewIntent(intent: Intent) {
+            conditionsScreen?.updateIntent(intent)
+        }
     }
 }
