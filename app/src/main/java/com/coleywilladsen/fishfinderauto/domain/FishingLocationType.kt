@@ -21,7 +21,7 @@ class FishingLocationClassifier @Inject constructor() {
             RegexOption.IGNORE_CASE,
         )
         val MARINE_TERMS = Regex(
-            """\b(bay|harbor|harbour|ocean|sea|coast|beach|cove|marina|pier|inlet|shore)\b""",
+            """\b(bay|harbor|harbour|ocean|sea|coast|beach|cove|marina|pier|inlet|shore|island)\b""",
             RegexOption.IGNORE_CASE,
         )
     }

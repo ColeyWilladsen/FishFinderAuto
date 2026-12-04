@@ -23,6 +23,14 @@ class FishingLocationClassifierTest {
     }
 
     @Test
+    fun recognizesShelterIslandAsMarine() {
+        assertEquals(
+            FishingLocationType.MARINE,
+            classifier.classify("Shelter Island, California"),
+        )
+    }
+
+    @Test
     fun leavesUnmarkedPlaceNamesUnknown() {
         assertEquals(
             FishingLocationType.UNKNOWN,
