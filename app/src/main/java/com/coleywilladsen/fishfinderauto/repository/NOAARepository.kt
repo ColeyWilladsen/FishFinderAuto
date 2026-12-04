@@ -77,7 +77,7 @@ class NOAARepository @Inject constructor(
                     station = station.id.orEmpty(),
                     date = "latest",
                     timeZone = "lst_ldt",
-                    units = "metric",
+                    units = "english",
                     format = "json",
                 )
             }

@@ -13,6 +13,7 @@ interface OpenMeteoForecastService {
             "temperature_2m,wind_speed_10m,precipitation,cloud_cover",
         @Query("forecast_hours") forecastHours: Int = 9,
         @Query("timezone") timezone: String = "auto",
-        @Query("wind_speed_unit") windSpeedUnit: String = "kmh",
+        @Query("wind_speed_unit") windSpeedUnit: String = "mph",
+        @Query("temperature_unit") temperatureUnit: String = "fahrenheit",
     ): OpenMeteoForecastResponse
 }

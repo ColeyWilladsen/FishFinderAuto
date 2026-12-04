@@ -15,7 +15,7 @@ class FishingConditionsRepositoryImpl @Inject constructor(
             latitude = latitude,
             longitude = longitude,
             observedAt = current.time.orEmpty(),
-            seaSurfaceTemperatureCelsius = current.seaSurfaceTemperatureCelsius,
+            seaSurfaceTemperatureFahrenheit = current.seaSurfaceTemperatureFahrenheit,
             waveHeightMeters = current.waveHeightMeters,
             wavePeriodSeconds = current.wavePeriodSeconds,
         )

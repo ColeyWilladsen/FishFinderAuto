@@ -88,7 +88,7 @@ private fun ConditionsSummary(conditions: FishingConditions) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text("Current marine conditions", style = MaterialTheme.typography.titleLarge)
         Text("Location: ${"%.4f".format(conditions.latitude)}, ${"%.4f".format(conditions.longitude)}")
-        Text("Sea temperature: ${conditions.seaSurfaceTemperatureCelsius?.let { "%.1f °C".format(it) } ?: "Unavailable"}")
+        Text("Sea temperature: ${conditions.seaSurfaceTemperatureFahrenheit?.let { "%.1f °F".format(it) } ?: "Unavailable"}")
         Text("Wave height: ${conditions.waveHeightMeters?.let { "%.1f m".format(it) } ?: "Unavailable"}")
         Text("Wave period: ${conditions.wavePeriodSeconds?.let { "%.0f s".format(it) } ?: "Unavailable"}")
         if (conditions.observedAt.isNotBlank()) {

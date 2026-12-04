@@ -11,5 +11,6 @@ interface MarineConditionsService {
         @Query("longitude") longitude: Double,
         @Query("current") current: String = "sea_surface_temperature,wave_height,wave_period",
         @Query("timezone") timezone: String = "auto",
+        @Query("temperature_unit") temperatureUnit: String = "fahrenheit",
     ): MarineConditionsResponse
 }

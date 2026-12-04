@@ -17,6 +17,8 @@ class OpenMeteoRepositoryTest {
         val forecast = repository.getNextEightHoursForecast(32.7, -117.1)
 
         assertEquals(9, service.requestedForecastHours)
+        assertEquals("mph", service.requestedWindSpeedUnit)
+        assertEquals("fahrenheit", service.requestedTemperatureUnit)
         assertEquals(8, forecast.size)
         assertEquals(
             FishingForecast(
@@ -33,6 +35,8 @@ class OpenMeteoRepositoryTest {
 
     private class FakeForecastService : OpenMeteoForecastService {
         var requestedForecastHours: Int? = null
+        var requestedWindSpeedUnit: String? = null
+        var requestedTemperatureUnit: String? = null
 
         override suspend fun getHourlyForecast(
             latitude: Double,
@@ -41,8 +45,11 @@ class OpenMeteoRepositoryTest {
             forecastHours: Int,
             timezone: String,
             windSpeedUnit: String,
+            temperatureUnit: String,
         ): OpenMeteoForecastResponse {
             requestedForecastHours = forecastHours
+            requestedWindSpeedUnit = windSpeedUnit
+            requestedTemperatureUnit = temperatureUnit
             return OpenMeteoForecastResponse(
                 hourly = HourlyForecast(
                     time = (11..19).map { "2026-12-03T${it}:00" },

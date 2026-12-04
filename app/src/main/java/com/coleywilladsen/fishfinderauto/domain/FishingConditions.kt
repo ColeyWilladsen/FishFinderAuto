@@ -4,7 +4,7 @@ data class FishingConditions(
     val latitude: Double,
     val longitude: Double,
     val observedAt: String,
-    val seaSurfaceTemperatureCelsius: Double?,
+    val seaSurfaceTemperatureFahrenheit: Double?,
     val waveHeightMeters: Double?,
     val wavePeriodSeconds: Double?,
 )

@@ -7,7 +7,7 @@ data class MarineConditionsResponse(
 ) {
     data class CurrentMarineConditions(
         @SerializedName("time") val time: String?,
-        @SerializedName("sea_surface_temperature") val seaSurfaceTemperatureCelsius: Double?,
+        @SerializedName("sea_surface_temperature") val seaSurfaceTemperatureFahrenheit: Double?,
         @SerializedName("wave_height") val waveHeightMeters: Double?,
         @SerializedName("wave_period") val wavePeriodSeconds: Double?,
     )
