@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -19,11 +18,21 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.coleywilladsen.fishfinderauto.domain.FishingConditions
+import com.coleywilladsen.fishfinderauto.domain.FishingLocationType
+import com.coleywilladsen.fishfinderauto.domain.FishingScore
+import com.coleywilladsen.fishfinderauto.domain.GeminiFishingAdvice
+import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
+import java.util.Locale
+
+private val fishingTimeFormatter = DateTimeFormatter.ofPattern("h:mma", Locale.US)
+
+internal fun formatBestFishingTime(forecastTime: String): String =
+    LocalDateTime.parse(forecastTime).format(fishingTimeFormatter)
 
 @Composable
 fun FishingConditionsScreen(
@@ -41,26 +50,20 @@ fun FishingConditionsScreen(
         ) {
             Text("FishFinderAuto", style = MaterialTheme.typography.headlineMedium)
             Text(
-                "Check current sea temperature and wave conditions for a fishing spot.",
+                "Check weather and get a forecast-based fishing recommendation for your spot.",
                 style = MaterialTheme.typography.bodyLarge,
             )
             OutlinedTextField(
-                value = state.latitude,
-                onValueChange = viewModel::updateLatitude,
-                label = { Text("Latitude") },
-                placeholder = { Text("e.g. 47.6062") },
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                value = state.locationName,
+                onValueChange = viewModel::updateLocationName,
+                label = { Text("Fishing spot") },
+                placeholder = { Text("e.g. Lake Murray, San Diego") },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
             )
-            OutlinedTextField(
-                value = state.longitude,
-                onValueChange = viewModel::updateLongitude,
-                label = { Text("Longitude") },
-                placeholder = { Text("e.g. -122.3321") },
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth(),
+            Text(
+                "Location data may include © OpenStreetMap contributors (openstreetmap.org/copyright).",
+                style = MaterialTheme.typography.bodySmall,
             )
             Button(
                 onClick = viewModel::loadConditions,
@@ -72,22 +75,48 @@ fun FishingConditionsScreen(
             if (state.isLoading) {
                 CircularProgressIndicator()
             }
+            if (state.locationType == FishingLocationType.FRESHWATER) {
+                Text("Freshwater spot detected; marine tide and surf data are skipped.")
+            }
             state.errorMessage?.let { message ->
                 Text(message, color = MaterialTheme.colorScheme.error)
             }
             state.conditions?.let { conditions ->
                 Spacer(modifier = Modifier.height(8.dp))
-                ConditionsSummary(conditions)
+                ConditionsSummary(conditions, state.locationName)
+            }
+            val fishingScore = state.fishingScore
+            val fishingAdvice = state.fishingAdvice
+            if (fishingScore != null && fishingAdvice != null) {
+                FishingAdviceSummary(
+                    score = fishingScore,
+                    advice = fishingAdvice,
+                )
             }
         }
     }
 }
 
 @Composable
-private fun ConditionsSummary(conditions: FishingConditions) {
+private fun FishingAdviceSummary(
+    score: FishingScore,
+    advice: GeminiFishingAdvice,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text("Gemini fishing advice", style = MaterialTheme.typography.titleLarge)
+        Text("Fishing score: ${score.score}/100", style = MaterialTheme.typography.titleMedium)
+        Text(score.explanation)
+        Text("Likely active: ${advice.likelyActiveSpecies.joinToString()}")
+        Text("Best time: ${formatBestFishingTime(advice.bestFishingTime)}")
+        Text(advice.spokenExplanation)
+    }
+}
+
+@Composable
+private fun ConditionsSummary(conditions: FishingConditions, locationName: String) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text("Current marine conditions", style = MaterialTheme.typography.titleLarge)
-        Text("Location: ${"%.4f".format(conditions.latitude)}, ${"%.4f".format(conditions.longitude)}")
+        Text("Location: $locationName")
         Text("Sea temperature: ${conditions.seaSurfaceTemperatureFahrenheit?.let { "%.1f °F".format(it) } ?: "Unavailable"}")
         Text("Wave height: ${conditions.waveHeightMeters?.let { "%.1f m".format(it) } ?: "Unavailable"}")
         Text("Wave period: ${conditions.wavePeriodSeconds?.let { "%.0f s".format(it) } ?: "Unavailable"}")

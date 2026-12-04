@@ -6,6 +6,13 @@ plugins {
     id("com.google.dagger.hilt.android")
 }
 
+val geminiApiKey = providers.gradleProperty("GEMINI_API_KEY")
+    .orElse(providers.environmentVariable("GEMINI_API_KEY"))
+    .getOrElse("")
+val escapedGeminiApiKey = geminiApiKey
+    .replace("\\", "\\\\")
+    .replace("\"", "\\\"")
+
 android {
     namespace = "com.coleywilladsen.fishfinderauto"
     compileSdk = 36
@@ -16,10 +23,12 @@ android {
         targetSdk = 36
         versionCode = 1
         versionName = "1.0"
+        buildConfigField("String", "GEMINI_API_KEY", "\"$escapedGeminiApiKey\"")
     }
 
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 
     compileOptions {

@@ -1,6 +1,7 @@
 package com.coleywilladsen.fishfinderauto.domain
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -60,5 +61,24 @@ class FishingConditionAnalyzerTest {
         assertTrue(result.explanation.contains("Heavy rain"))
         assertTrue(result.explanation.contains("Strong winds"))
         assertTrue(result.explanation.contains("Very large surf"))
+    }
+
+    @Test
+    fun freshwaterLocationsIgnoreNearbyMarineTideAndSurfData() {
+        val result = analyzer.analyze(
+            weatherForecast = emptyList(),
+            marineConditions = MarineConditions(
+                tideState = "Rising",
+                waterTemp = 65.0,
+                waveHeight = 4.0,
+                marineForecast = "Large surf.",
+            ),
+            locationType = FishingLocationType.FRESHWATER,
+        )
+
+        assertEquals(40, result.score)
+        assertTrue(result.explanation.contains("Freshwater location"))
+        assertFalse(result.explanation.contains("Incoming tide"))
+        assertFalse(result.explanation.contains("Very large surf"))
     }
 }

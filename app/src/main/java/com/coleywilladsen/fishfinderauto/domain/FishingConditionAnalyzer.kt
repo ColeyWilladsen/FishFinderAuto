@@ -13,22 +13,27 @@ class FishingConditionAnalyzer @Inject constructor() {
     fun analyze(
         weatherForecast: List<FishingForecast>,
         marineConditions: MarineConditions,
+        locationType: FishingLocationType = FishingLocationType.UNKNOWN,
     ): FishingScore {
         var score = BASE_SCORE
         val explanation = mutableListOf<String>()
 
-        when (marineConditions.tideState?.lowercase(Locale.ROOT)) {
-            "rising" -> {
-                score += TIDE_BONUS
-                explanation += "Incoming tide."
-            }
+        if (locationType == FishingLocationType.FRESHWATER) {
+            explanation += "Freshwater location; marine tides and surf do not apply."
+        } else {
+            when (marineConditions.tideState?.lowercase(Locale.ROOT)) {
+                "rising" -> {
+                    score += TIDE_BONUS
+                    explanation += "Incoming tide."
+                }
 
-            "falling" -> {
-                score += TIDE_BONUS
-                explanation += "Outgoing tide."
-            }
+                "falling" -> {
+                    score += TIDE_BONUS
+                    explanation += "Outgoing tide."
+                }
 
-            else -> explanation += "Tide trend unavailable."
+                else -> explanation += "Tide trend unavailable."
+            }
         }
 
         if (weatherForecast.isEmpty()) {
@@ -107,16 +112,18 @@ class FishingConditionAnalyzer @Inject constructor() {
             }
         }
 
-        marineConditions.waveHeight?.let { waveHeightMeters ->
-            when {
-                waveHeightMeters >= VERY_LARGE_SURF_METERS -> {
-                    score -= VERY_LARGE_SURF_PENALTY
-                    explanation += "Very large surf, up to ${format(waveHeightMeters * METERS_TO_FEET, 1)} ft."
-                }
+        if (locationType != FishingLocationType.FRESHWATER) {
+            marineConditions.waveHeight?.let { waveHeightMeters ->
+                when {
+                    waveHeightMeters >= VERY_LARGE_SURF_METERS -> {
+                        score -= VERY_LARGE_SURF_PENALTY
+                        explanation += "Very large surf, up to ${format(waveHeightMeters * METERS_TO_FEET, 1)} ft."
+                    }
 
-                waveHeightMeters >= LARGE_SURF_METERS -> {
-                    score -= LARGE_SURF_PENALTY
-                    explanation += "Large surf, up to ${format(waveHeightMeters * METERS_TO_FEET, 1)} ft."
+                    waveHeightMeters >= LARGE_SURF_METERS -> {
+                        score -= LARGE_SURF_PENALTY
+                        explanation += "Large surf, up to ${format(waveHeightMeters * METERS_TO_FEET, 1)} ft."
+                    }
                 }
             }
         }

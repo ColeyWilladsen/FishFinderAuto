@@ -1,6 +1,9 @@
 package com.coleywilladsen.fishfinderauto.network
 
+import com.coleywilladsen.fishfinderauto.BuildConfig
+import com.coleywilladsen.fishfinderauto.services.GeminiGenerateContentService
 import com.coleywilladsen.fishfinderauto.services.MarineConditionsService
+import com.coleywilladsen.fishfinderauto.services.NominatimGeocodingService
 import com.coleywilladsen.fishfinderauto.services.NoaaCoopsDataService
 import com.coleywilladsen.fishfinderauto.services.NoaaCoopsMetadataService
 import com.coleywilladsen.fishfinderauto.services.NwsMarineForecastService
@@ -12,6 +15,7 @@ import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
+import javax.inject.Named
 import javax.inject.Singleton
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
@@ -32,6 +36,19 @@ object NetworkModule {
 
     @Provides
     @Singleton
+    fun provideGeminiGenerateContentService(gson: Gson): GeminiGenerateContentService =
+        Retrofit.Builder()
+            .baseUrl("https://generativelanguage.googleapis.com/")
+            .addConverterFactory(GsonConverterFactory.create(gson))
+            .build()
+            .create(GeminiGenerateContentService::class.java)
+
+    @Provides
+    @Named("geminiApiKey")
+    fun provideGeminiApiKey(): String = BuildConfig.GEMINI_API_KEY
+
+    @Provides
+    @Singleton
     fun provideMarineConditionsService(retrofit: Retrofit): MarineConditionsService =
         retrofit.create(MarineConditionsService::class.java)
 
@@ -44,6 +61,15 @@ object NetworkModule {
         .addConverterFactory(GsonConverterFactory.create(gson))
         .build()
         .create(OpenMeteoGeocodingService::class.java)
+
+    @Provides
+    @Singleton
+    fun provideNominatimGeocodingService(gson: Gson): NominatimGeocodingService =
+        Retrofit.Builder()
+            .baseUrl("https://nominatim.openstreetmap.org/")
+            .addConverterFactory(GsonConverterFactory.create(gson))
+            .build()
+            .create(NominatimGeocodingService::class.java)
 
     @Provides
     @Singleton
